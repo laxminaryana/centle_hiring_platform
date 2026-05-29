@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Chart JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body{
+            background: linear-gradient(to right,#0f172a,#1e3a8a);
+            min-height:100vh;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .main-box{
+            background:white;
+            border-radius:25px;
+            padding:40px;
+            margin-top:40px;
+            margin-bottom:40px;
+            box-shadow:0px 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .dashboard-title{
+            font-size:55px;
+            font-weight:bold;
+            color:#1e293b;
+        }
+
+        .top-card{
+            border:none;
+            border-radius:20px;
+            padding:30px;
+            color:white;
+            text-align:center;
+            box-shadow:0px 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .blue{
+            background:#2563eb;
+        }
+
+        .green{
+            background:#16a34a;
+        }
+
+        .orange{
+            background:#ea580c;
+        }
+
+        .student-card{
+            border:none;
+            border-radius:20px;
+            padding:25px;
+            background:white;
+            box-shadow:0px 5px 20px rgba(0,0,0,0.1);
+            transition:0.3s;
+            height:100%;
+        }
+
+        .student-card:hover{
+            transform:translateY(-5px);
+        }
+
+        .role-badge{
+            background:#2563eb;
+            color:white;
+            padding:10px 20px;
+            border-radius:30px;
+            font-size:14px;
+            font-weight:bold;
+        }
+
+        .btn-edit{
+            background:#facc15;
+            border:none;
+            padding:10px 18px;
+            border-radius:10px;
+            font-weight:bold;
+            text-decoration:none;
+            color:black;
+        }
+
+        .btn-delete{
+            background:#ef4444;
+            border:none;
+            color:white;
+            padding:10px 18px;
+            border-radius:10px;
+            font-weight:bold;
+            text-decoration:none;
+        }
+
+        .btn-register{
+            background:#111827;
+            color:white;
+            padding:12px 25px;
+            border-radius:12px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+        .dark-mode{
+    background:#0f172a !important;
+}
+
+.dark-mode .main-box{
+    background:#1e293b;
+    color:white;
+}
+
+.dark-mode .dashboard-title{
+    color:white;
+}
+
+.dark-mode .student-card{
+    background:#334155;
+    color:white;
+}
+
+.dark-mode .card{
+    background:#334155;
+    color:white;
+}
+
+        canvas{
+            margin-top:30px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="main-box">
+
+        <!-- TITLE -->
+
+        <div class="d-flex justify-content-between align-items-center mb-5">
+
+            <h1 class="dashboard-title">
+                Student Dashboard
+            </h1>
+
+            <div>
+
+    <button onclick="toggleDarkMode()" class="btn btn-dark me-2">
+        Dark Mode
+    </button>
+
+    <a href="/register/" class="btn-register">
+        Register Student
+    </a>
+
+</div>
+
+        </div>
+        <form method="GET" class="mb-4">
+
+    <div class="row">
+
+        <div class="col-md-10">
+            <input type="text"
+                   name="search"
+                   class="form-control p-3"
+                   placeholder="Search by name, skills or role">
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-dark w-100 p-3">
+                Search
+            </button>
+        </div>
+
+    </div>
+
+</form>
+
+        <!-- ANALYSIS CARDS -->
+
+       <div class="row mb-5">
+
+    <div class="col-md-3 mb-3">
+        <div class="top-card blue">
+            <h1>{{ total_students }}</h1>
+            <h5>Total Students</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="top-card green">
+            <h1>{{ frontend_count }}</h1>
+            <h5>Frontend Students</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="top-card orange">
+            <h1>{{ backend_count }}</h1>
+            <h5>Backend Students</h5>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="top-card blue">
+            <h1>{{ data_count }}</h1>
+            <h5>Data Analyst Students</h5>
+        </div>
+    </div>
+
+</div>
+
+        <!-- CHART -->
+
+        <div class="card p-4 shadow border-0 rounded-4 mb-5">
+
+            <h3 class="text-center mb-4">
+                Student Role Analysis
+            </h3>
+
+            <canvas id="myChart" height="120"></canvas>
+
+        </div>
+
+        <!-- STUDENTS -->
+
+        <div class="row">
+
+            {% for student in students %}
+
+            <div class="col-md-6 mb-4">
+
+                <div class="student-card">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h2>
+                            {{ student.name }}
+                        </h2>
+
+                        <span class="role-badge">
+                            {{ student.role }}
+                        </span>
+
+                    </div>
+
+                    <hr>
+
+                    <p><strong>Email:</strong> {{ student.email }}</p>
+
+                    <p><strong>College:</strong> {{ student.college }}</p>
+
+                    <p><strong>Skills:</strong> {{ student.skills }}</p>
+
+                    <p><strong>Phone:</strong> {{ student.phone }}</p>
+
+                    <p><strong>Projects:</strong> {{ student.projects }}</p>
+
+                    <div class="mt-4">
+
+                        <a href="/edit/{{ student.id }}/" class="btn-edit">
+                            Edit
+                        </a>
+
+                        <a href="/delete/{{ student.id }}/" class="btn-delete">
+                            Delete
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CHART SCRIPT -->
+
+<script>
+
+const ctx = document.getElementById('myChart');
+
+new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: ['Frontend', 'Backend', 'Data Analyst'],
+
+        datasets: [{
+
+            label: 'Students',
+
+            data: [
+    Number("{{ frontend_count }}"),
+    Number("{{ backend_count }}"),
+    Number("{{ data_count }}")
+],
+
+            backgroundColor: [
+                '#3b82f6',
+                '#22c55e',
+                '#f97316'
+            ],
+
+            borderRadius: 10
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        scales: {
+
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+<script>
+
+function toggleDarkMode(){
+
+    document.body.classList.toggle('dark-mode');
+
+}
+
+</script>
+</body>
+</html>
